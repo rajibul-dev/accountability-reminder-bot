@@ -15,14 +15,14 @@ const groups = [dedicatedAccountabilityGroupID];
 const members = {
   raji: "1064047434",
   nilesh: "2096377389",
-  anamika: "869217433",
-  orca: "1205841297",
-  orca2: "7566813106",
-  SV: "7259733372",
-  manoj: "1139130113",
-  haku: "1142759195",
-  sailor: "8058693881",
-  soumil: "7416165741",
+  // anamika: "869217433",
+  // orca: "1205841297",
+  // orca2: "7566813106",
+  // SV: "7259733372",
+  // manoj: "1139130113",
+  // haku: "1142759195",
+  // sailor: "8058693881",
+  // soumil: "7416165741",
 };
 
 // --- Initialize Bot ---
@@ -52,21 +52,42 @@ function capitalize(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
+// messages
+const messages = {
+  default(mentions: string) {
+    return `⏰ Hey ${mentions}\n\nIt's time to tell what you did today towards your goals! ✨\n\nWhat did you get done today? What are your goals for tomorrow?\nAnything else you must share?`;
+  },
+  newYear(newYear: number, mentions: string) {
+    return `🎉 Happy New Year ${newYear}, ${mentions}!\n\nLet's reflect on the past year.\n\nWhat were your biggest wins last year? Were you able to achieve your new year's resolutions of ${newYear - 1}?\nHow do you feel about your progress?\n\nWhat are your goals for this year?\nAnything else you want to share?`;
+  },
+  monthly(mentions: string) {
+    return `📅 It's the first day of the month, ${mentions}!\n\nTime for a monthly reflection.\n\nWhat were your wins last month?\nWhat are your goals for this month?\nHow do you feel about your progress?\n\nAnything else you'd like to share?`;
+  },
+  weekly(mentions: string) {
+    return `📅 End of the week, ${mentions}!\n\nTime for a quick weekly reflection.\n\nWhat did you get done today?\nHow do you feel about your progress towards your goals this week?\n\nAnything else you want to share?`;
+  },
+};
+
 // --- Choose message dynamically ---
 function chooseMessage(mentions: string) {
   const now = new Date();
-  const defaultMessage = `⏰ Hey ${mentions}\n\nIt's time to tell what you did today towards your goals! ✨\n\nWhat did you get done today? What are your goals for tomorrow?\nAnything else you must share?`;
 
-  if (isJanuaryFirst(now)) {
-    const lastYear = Number(dateFns.format(now, "yyyy")) - 1;
-    const currentYear = dateFns.format(now, "yyyy");
-    return `🎉 Happy New Year ${currentYear}, ${mentions}!\n\nLet's reflect on the past year.\n\nWhat were your biggest wins last year? Were you able to achieve your new year's resolutions of ${lastYear}?\nHow do you feel about your progress?\n\nWhat are your goals for this year?\nAnything else you want to share?`;
-  } else if (dateFns.isFirstDayOfMonth(now)) {
-    return `📅 It's the first day of the month, ${mentions}!\n\nTime for a monthly reflection.\n\nWhat were your wins last month?\nWhat are your goals for this month?\nHow do you feel about your progress?\n\nAnything else you'd like to share?`;
-  } else if (dateFns.isSunday(now)) {
-    return `📅 End of the week, ${mentions}!\n\nTime for a quick weekly reflection.\n\nWhat did you get done today?\nHow do you feel about your progress towards your goals this week?\n\nAnything else you want to share?`;
+  // send on 11 PM December 31st for New Year message
+  if (dateFns.isToday(dateFns.lastDayOfYear(now))) {
+    const newYear = Number(dateFns.format(now, "yyyy")) + 1;
+    return messages.newYear(newYear, mentions);
+
+    // send on the last day of the month at 11 PM for monthly message
+  } else if (dateFns.isLastDayOfMonth(now)) {
+    return messages.monthly(mentions);
+
+    // send on Saturday for weekly message
+  } else if (dateFns.isSaturday(now)) {
+    return messages.weekly(mentions);
+
+    // default message for most days
   } else {
-    return defaultMessage;
+    return messages.default(mentions);
   }
 }
 function isJanuaryFirst(date: Date) {
