@@ -3,6 +3,7 @@ import mod = require("grammy");
 import dotenv = require("dotenv");
 import dateFns = require("date-fns");
 dotenv.config();
+const { createTestController } = require("./test.controller.mjs");
 
 const { Bot } = require("grammy");
 
@@ -52,38 +53,151 @@ function capitalize(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
 
-// messages
+// messages and releying utilities
+const emojiForMonths: Record<string, string[]> = {
+  January: ["❄️", "🧣", "🌌", "✨", "☃️"],
+  February: ["💖", "🌹", "🧸", "💕", "💌"],
+  March: ["🌸", "🦋", "🌱", "🐝", "🌷"],
+  April: ["🌷", "🌦️", "🕊️", "🌈", "🌼"],
+  May: ["🌿", "🌼", "☀️", "🍃", "🪻"],
+  June: ["🌺", "🌊", "🍃", "🐚", "🏝️"],
+  July: ["🌻", "🍉", "🌞", "🕶️", "🌴"],
+  August: ["🌈", "🌻", "🌾", "🪷", "🦚"],
+  September: ["🍂", "📚", "🍇", "🪴", "🦉"],
+  October: ["🍁", "🎃", "🕯️", "🦇", "🌙"],
+  November: ["🍄", "🌲", "🍃", "🦌", "🌰"],
+  December: ["🎄", "❄️", "🎁", "⭐", "🛷"],
+};
+
+const dailyEmojis = [
+  "🌱",
+  "✨",
+  "🌻",
+  "🪴",
+  "🌙",
+  "🦋",
+  "🍀",
+  "🌈",
+  "🐝",
+  "🌼",
+  "🎐",
+  "🌊",
+  "🪷",
+  "☀️",
+  "🌿",
+  "🎨",
+  "🧩",
+  "🪄",
+  "🌟",
+  "🍃",
+];
+
+// Pick a random item from a collection
+function getRandomEmoji(emojis: string[]): string {
+  return emojis[Math.floor(Math.random() * emojis.length)] ?? "✨";
+}
+
+// Pick multiple unique emojis
+function getRandomEmojis(emojis: string[], count: number): string {
+  return [...emojis]
+    .sort(() => Math.random() - 0.5)
+    .slice(0, count)
+    .join("");
+}
+
+// Daily greeting
+function getDailyEmoji(): string {
+  return Math.random() < 0.2 ? getRandomEmoji(dailyEmojis) : "🕚";
+}
+
+// Returns the first three emojis for the monthly greeting
+function getMonthlyEmoji(month: string): string {
+  return (emojiForMonths[month] ?? ["✨"]).slice(0, 3).join("");
+}
+
+// Returns one emoji based on the week number (1–5)
+function getWeeklyEmoji(month: string, week: number): string {
+  const emojis = emojiForMonths[month] ?? ["✨"];
+  return emojis[(week - 1) % emojis.length] || "✨";
+}
+
 const messages = {
   default(mentions: string) {
-    return `⏰ Hey ${mentions}\n\nIt's time to tell what you did today towards your goals! ✨\n\nWhat did you get done today? What are your goals for tomorrow?\nAnything else you must share?`;
+    return `${getDailyEmoji()} Hey ${mentions}!
+
+What did you get up to today? ✨
+
+What did you manage to get done?
+Anything interesting happen, or anything interesting you explored, learned, worked on, or experienced?
+
+Got something to show? Feel free to share a screenshot, recording, commit, notes, or anything else you've made or worked on!
+
+What are you thinking of doing tomorrow?
+
+Of course, anything else you want to share!`;
   },
   newYear(newYear: number, mentions: string) {
-    return `🎉 Happy New Year ${newYear}, ${mentions}!\n\nLet's reflect on the past year.\n\nWhat were your biggest wins last year? Were you able to achieve your new year's resolutions of ${newYear - 1}?\nHow do you feel about your progress?\n\nWhat are your goals for this year?\nAnything else you want to share?`;
+    return `🌅✨ *Happy New Year ${newYear}*, ${mentions}!
+
+Let's look back at the year that's passed.
+Were you able to achieve your new year's resolutions of ${newYear - 1}?
+What are you happiest about accomplishing?
+Anything you experienced or discovered that really stuck with you?
+How do you feel about how the year went?
+
+Looking ahead, what are you excited about this year?
+What would you like to explore, experience or work towards?
+
+Of course, anything else you want to share!`;
   },
-  monthly(mentions: string) {
-    return `📅 It's the first day of the month, ${mentions}!\n\nTime for a monthly reflection.\n\nWhat were your wins last month?\nWhat are your goals for this month?\nHow do you feel about your progress?\n\nAnything else you'd like to share?`;
+  monthly(mentions: string, month: string) {
+    return `${getMonthlyEmoji(month)} Hey ${mentions}, it's ${month}!
+
+A fresh month, and plenty of possibilities ahead! ✨
+
+What have you been up to lately?
+Anything interesting you've been exploring, learning, working on or experiencing?
+Anything new you'd like to pursue or give a try this month?
+
+Got something to show? Feel free to share a screenshot, recording, commit, notes, or anything else you've made or worked on!
+
+What are you looking forward to this month?
+
+Of course, anything else you want to share!`;
   },
-  weekly(mentions: string) {
-    return `📅 End of the week, ${mentions}!\n\nTime for a quick weekly reflection.\n\nWhat did you get done today?\nHow do you feel about your progress towards your goals this week?\n\nAnything else you want to share?`;
+  weekly(mentions: string, month: string, week: number) {
+    return `${getWeeklyEmoji(month, week)} Hey ${mentions}, another week wrapped up!
+
+How are you doing?
+
+Anything interesting you've been exploring, learning, working on or experiencing?
+Any unexpected discoveries or things you're particularly excited about?
+
+Got something to show? Feel free to share a screenshot, recording, commit, notes, or anything else you've made or worked on!
+
+Anything you're looking forward to in the coming days?
+
+Of course, anything else you want to share!`;
   },
 };
 
 // --- Choose message dynamically ---
-function chooseMessage(mentions: string) {
-  const now = new Date();
-
+function chooseMessage(mentions: string, now = new Date()) {
   // send on 11 PM December 31st for New Year message
-  if (dateFns.isToday(dateFns.lastDayOfYear(now))) {
+  if (dateFns.isSameDay(now, dateFns.lastDayOfYear(now))) {
     const newYear = Number(dateFns.format(now, "yyyy")) + 1;
     return messages.newYear(newYear, mentions);
 
     // send on the last day of the month at 11 PM for monthly message
   } else if (dateFns.isLastDayOfMonth(now)) {
-    return messages.monthly(mentions);
+    const month = dateFns.format(dateFns.addMonths(now, 1), "MMMM"); // outputs the name of the next month
+    return messages.monthly(mentions, month);
 
     // send on Saturday for weekly message
   } else if (dateFns.isSaturday(now)) {
-    return messages.weekly(mentions);
+    const week = dateFns.getWeekOfMonth(now); // outputs the week number of the month (1-5)
+    const currentMonth = dateFns.format(now, "MMMM"); // outputs the name of the current month
+    return messages.weekly(mentions, currentMonth, week);
 
     // default message for most days
   } else {
@@ -101,16 +215,17 @@ function isJanuaryFirst(date: Date) {
 
 // --- Send Reminder Function ---
 async function sendReminder(groupId: string) {
-  console.log("🚀 Triggering reminder...");
+  console.log(`🚀 Triggering reminder for group ${groupId}...`);
+  const now = new Date();
 
   const mentions = await getMentions(bot);
-  const message = chooseMessage(mentions);
+  const message = chooseMessage(mentions, now);
 
   try {
     await bot.api.sendMessage(groupId, message, {
       parse_mode: "Markdown",
     });
-    console.log("✅ Reminder sent successfully!");
+    console.log(`✅ Reminder sent successfully to group ${groupId}!`);
   } catch (err: any) {
     console.error("❌ Failed to send message:", err.message);
   }
@@ -134,18 +249,17 @@ app.get("/run", async (_, res) => {
   }
 });
 
-app.get("/test", async (_, res) => {
-  try {
-    await bot.api.sendMessage(
-      members.raji,
-      "This is a test message from the bot.",
-    );
-    res.send("✅ Test message sent to Raji.");
-  } catch (err: any) {
-    console.error("❌ Failed to send test message:", err.message);
-    res.status(500).send("❌ Failed to send test message.");
-  }
-});
+app.get(
+  "/test",
+  createTestController({
+    bot,
+    recipientId: members.raji,
+    getMentions,
+    chooseMessage,
+    getMonthlyEmoji,
+    getWeeklyEmoji,
+  }),
+);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
@@ -154,3 +268,49 @@ app.listen(PORT, () => {
     "✅ Bot launched successfully and waiting for external triggers...",
   );
 });
+
+// archive old messages for reference
+/*
+const oldMessages = {
+  default(mentions: string) {
+    return `⏰ Hey ${mentions}
+
+It's time to tell what you did today towards your goals! ✨
+
+What did you get done today? What are your goals for tomorrow?
+Anything else you must share?`;
+  },
+  newYear(newYear: number, mentions: string) {
+    return `🎉 Happy New Year ${newYear}, ${mentions}!
+
+Let's reflect on the past year.
+
+What were your biggest wins last year? Were you able to achieve your new year's resolutions of ${newYear - 1}?
+How do you feel about your progress?
+
+What are your goals for this year?
+Anything else you want to share?`;
+  },
+  monthly(mentions: string) {
+    return `📅 It's the first day of the month, ${mentions}!
+
+Time for a monthly reflection.
+
+What were your wins last month?
+What are your goals for this month?
+How do you feel about your progress?
+
+Anything else you'd like to share?`;
+  },
+  weekly(mentions: string) {
+    return `📅 End of the week, ${mentions}!
+
+Time for a quick weekly reflection.
+
+What did you get done today?
+How do you feel about your progress towards your goals this week?
+
+Anything else you want to share?`;
+  },
+};
+*/
