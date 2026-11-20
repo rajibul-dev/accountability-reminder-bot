@@ -35,11 +35,13 @@ export function createTestController({
     try {
       const mentions = await getMentions(bot);
 
+      const dailyScenarios = Array.from({ length: 10 }, (_, i) => ({
+        label: `DAILY GREETING ${i + 1}/10`,
+        date: new Date(2026, 10, 20, 12),
+      }));
+
       const scenarios = [
-        {
-          label: "DAILY GREETING",
-          date: new Date(2026, 10, 20, 12),
-        },
+        ...dailyScenarios,
         {
           label: "WEEKLY GREETING",
           date: new Date(2026, 10, 21, 12),
@@ -47,6 +49,14 @@ export function createTestController({
         {
           label: "MONTHLY GREETING — MONTH-END PRIORITY",
           date: new Date(2026, 1, 28, 12),
+        },
+        {
+          label: "MONTHLY GREETING — MONTH-END PRIORITY NOVEMBER",
+          date: new Date(2026, 10, 30, 12),
+        },
+        {
+          label: "REGULAR GREETING — MONTH-FIRST DAY",
+          date: new Date(2026, 11, 1, 12),
         },
         {
           label: "NEW YEAR GREETING — YEAR-END PRIORITY",
@@ -99,9 +109,9 @@ export function createTestController({
 
       sent++;
 
-      console.log(`✅ Test suite completed: ${sent} messages sent.`);
+      console.log(`✅ Test suite completed: ${sent} messages sent.\n`);
 
-      res.send(`✅ Test suite completed. ${sent} messages sent to your DM.`);
+      res.send(`✅ Test suite completed. ${sent} messages sent to your DM.\n`);
     } catch (err: unknown) {
       const error = err instanceof Error ? err.message : String(err);
 

@@ -57,7 +57,7 @@ function capitalize(str: string) {
 const emojiForMonths: Record<string, string[]> = {
   January: ["❄️", "🧣", "🌌", "✨", "☃️"],
   February: ["💖", "🌹", "🧸", "💕", "💌"],
-  March: ["🌸", "🦋", "🌱", "🐝", "🌷"],
+  March: ["🌸", "🪻", "🌱", "🐝", "🌷"],
   April: ["🌷", "🌦️", "🕊️", "🌈", "🌼"],
   May: ["🌿", "🌼", "☀️", "🍃", "🪻"],
   June: ["🌺", "🌊", "🍃", "🐚", "🏝️"],
@@ -107,7 +107,7 @@ function getRandomEmojis(emojis: string[], count: number): string {
 
 // Daily greeting
 function getDailyEmoji(): string {
-  return Math.random() < 0.2 ? getRandomEmoji(dailyEmojis) : "🕚";
+  return Math.random() < 0.4 ? getRandomEmoji(dailyEmojis) : "🕚";
 }
 
 // Returns the first three emojis for the monthly greeting
@@ -137,21 +137,27 @@ What are you thinking of doing tomorrow?
 Of course, anything else you want to share!`;
   },
   newYear(newYear: number, mentions: string) {
-    return `🌅✨ *Happy New Year ${newYear}*, ${mentions}!
+    return `*🎆✨ Happy New Year ${newYear}! ✨🎆*
 
-Let's look back at the year that's passed.
+🎉 ${mentions}!
+
+🌟 *Looking back at ${newYear - 1}*
+What are you happiest about accomplishing this year?
 Were you able to achieve your new year's resolutions of ${newYear - 1}?
-What are you happiest about accomplishing?
 Anything you experienced or discovered that really stuck with you?
 How do you feel about how the year went?
 
-Looking ahead, what are you excited about this year?
-What would you like to explore, experience or work towards?
+🌱 *Looking ahead to ${newYear}*
+What are you excited about this year?
+Anything you'd love to explore, experience, create, or work towards?
+Is there something new you'd like to give a try?
 
-Of course, anything else you want to share!`;
+💫 And of course, anything else you want to share!
+
+Wishing you a wonderful year ahead! 🌟`;
   },
   monthly(mentions: string, month: string) {
-    return `${getMonthlyEmoji(month)} Hey ${mentions}, it's ${month}!
+    return `${getMonthlyEmoji(month)} Hey ${mentions}, it's *${month}!*
 
 A fresh month, and plenty of possibilities ahead! ✨
 
