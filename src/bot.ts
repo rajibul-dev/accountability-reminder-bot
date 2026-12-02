@@ -56,7 +56,7 @@ function capitalize(str: string) {
 // messages and releying utilities
 const emojiForMonths: Record<string, string[]> = {
   January: ["❄️", "🧣", "🌌", "✨", "☃️"],
-  February: ["💖", "🌹", "🧸", "💕", "💌"],
+  February: ["💖", "🌹", "🧸", "💌", "💕"],
   March: ["🌸", "🪻", "🌱", "🐝", "🌷"],
   April: ["🌷", "🌦️", "🕊️", "🌈", "🌼"],
   May: ["🌿", "🌼", "☀️", "🍃", "🪻"],
