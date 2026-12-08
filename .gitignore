@@ -3,4 +3,6 @@
 /dist
 .DS_Store
 /.github
+
+# personal files
 test.bash
