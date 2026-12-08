@@ -22,12 +22,9 @@ export function createTestController({
 }: TestControllerDependencies): RequestHandler {
   return async (req, res) => {
     // Protect the test endpoint
-    if (
-      !process.env.SECRET_KEY ||
-      req.header("x-test-secret") !== process.env.SECRET_KEY
-    ) {
-      res.status(401).send("Unauthorized");
-      return;
+    const secretKey = req.query.key;
+    if (secretKey !== process.env.SECRET_KEY) {
+      return res.status(403).send("❌ Forbidden: Invalid secret key");
     }
 
     let sent = 0;
