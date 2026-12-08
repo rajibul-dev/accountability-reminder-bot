@@ -34,7 +34,7 @@ GET /
 
 - Node.js
 - TypeScript
-- Express.js (just a few endpoints)
-- Grammy.js (Telegram bot framework)
+- Express.js
+- [grammY](https://grammy.dev) (Telegram bot framework)
 - [cron-job.org](https://cron-job.org) (for scheduling the daily reminder)
 - Docker and [Fly.io](https://fly.io) (for deployment)
