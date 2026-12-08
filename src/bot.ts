@@ -245,7 +245,13 @@ app.get("/", (_, res) => {
 });
 
 // trigger endpoint (for cron-job.org)
-app.get("/run", async (_, res) => {
+app.get("/run", async (req, res) => {
+  // check for secret key
+  const secretKey = req.query.key;
+  if (secretKey !== process.env.SECRET_KEY) {
+    return res.status(403).send("❌ Forbidden: Invalid secret key");
+  }
+
   try {
     await Promise.all(groups.map((groupId) => sendReminder(groupId)));
     res.send("✅ Reminder executed successfully!");

@@ -23,8 +23,8 @@ export function createTestController({
   return async (req, res) => {
     // Protect the test endpoint
     if (
-      !process.env.TEST_SECRET ||
-      req.header("x-test-secret") !== process.env.TEST_SECRET
+      !process.env.SECRET_KEY ||
+      req.header("x-test-secret") !== process.env.SECRET_KEY
     ) {
       res.status(401).send("Unauthorized");
       return;
